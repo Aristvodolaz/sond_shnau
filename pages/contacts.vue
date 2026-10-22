@@ -27,9 +27,9 @@
                 </svg>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-xs font-semibold text-warm-400 uppercase tracking-wider mb-2">Телефоны · 10:00–20:00 МСК</p>
+                <p class="text-xs font-semibold text-warm-400 uppercase tracking-wider mb-2">Телефоны · {{ contacts.hours }}</p>
                 <div class="space-y-2">
-                  <div v-for="phone in config.PHONES" :key="phone.number" class="flex items-center justify-between gap-2 flex-wrap">
+                  <div v-for="phone in contacts.phones" :key="phone.number" class="flex items-center justify-between gap-2 flex-wrap">
                     <a :href="`tel:${phone.number.replace(/\s/g, '')}`"
                       class="text-base md:text-lg font-semibold text-warm-900 hover:text-primary-600 transition-colors">
                       {{ phone.number }}
@@ -42,7 +42,7 @@
           </div>
 
           <!-- Email -->
-          <a :href="`mailto:${config.EMAIL}`"
+          <a :href="`mailto:${contacts.email}`"
             class="flex items-center gap-4 px-5 py-4 md:px-6 md:py-5 hover:bg-warm-50 transition-colors group">
             <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-violet-50 flex items-center justify-center shrink-0 group-hover:bg-violet-100 transition-colors">
               <svg class="w-5 h-5 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,7 +51,7 @@
             </div>
             <div class="flex-1 min-w-0">
               <p class="text-xs font-semibold text-warm-400 uppercase tracking-wider mb-0.5">Email · ответ за 24 ч</p>
-              <p class="text-base font-semibold text-warm-900 group-hover:text-primary-600 transition-colors truncate">{{ config.EMAIL }}</p>
+              <p class="text-base font-semibold text-warm-900 group-hover:text-primary-600 transition-colors truncate">{{ contacts.email }}</p>
             </div>
             <svg class="w-4 h-4 text-warm-300 group-hover:text-primary-400 shrink-0 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
@@ -187,6 +187,14 @@ import { config } from '~/utils/config'
 useHead({
   title: 'Контакты',
   meta: [{ name: 'description', content: 'Контакты фонда помощи шнауцерам: телефон, email, социальные сети.' }]
+})
+
+const { data: contacts } = await useFetch('/api/contacts', {
+  default: () => ({
+    phones: [] as { number: string; name: string }[],
+    email: '',
+    hours: '10:00–20:00 МСК'
+  })
 })
 
 const helpWays = [

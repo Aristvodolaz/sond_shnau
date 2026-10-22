@@ -215,6 +215,15 @@ export async function initDatabase() {
 
     await query(`CREATE INDEX IF NOT EXISTS idx_media_created_at ON media(created_at DESC)`)
 
+    // Site settings table
+    await query(`
+      CREATE TABLE IF NOT EXISTS site_settings (
+        key VARCHAR(255) PRIMARY KEY,
+        value JSONB NOT NULL,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `)
+
     // Sessions table
     await query(`
       CREATE TABLE IF NOT EXISTS sessions (
