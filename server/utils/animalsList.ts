@@ -45,15 +45,15 @@ export function parseAnimalsQuery(event: H3Event): AnimalsQuery {
   const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined
 
   return {
-    city: first(q.city),
+    city: first(q.city)?.slice(0, 100),
     type: first(q.type) || first(q.breed),
     status: first(q.status),
     age: first(q.age),
-    q: first(q.q),
-    page: parsePositiveInt(first(q.page) as string | undefined, 1),
+    q: first(q.q)?.slice(0, 100),
+    page: parsePositiveInt(first(q.page) as string | undefined, 1, 10_000),
     pageSize: parsePositiveInt(first(q.pageSize) as string | undefined, 12, 48),
     sort: first(q.sort) === 'date_asc' ? 'date_asc' : 'date_desc',
-    ids: Array.isArray(q.ids) ? q.ids : (typeof q.ids === 'string' ? q.ids.split(',') : undefined),
+    ids: (Array.isArray(q.ids) ? q.ids : q.ids?.split(','))?.filter(id => /^\d{1,9}$/.test(id)).slice(0, 200),
     legacyAll: first(q.legacyAll) === '1' || first(q.all) === '1'
   }
 }
@@ -111,12 +111,9 @@ export async function fetchAnimalsList(opts: AnimalsQuery): Promise<AnimalListRe
   }
   
   if (opts.ids && opts.ids.length > 0) {
-    const validIds = opts.ids.filter(id => id.length > 0)
-    if (validIds.length > 0) {
-      conditions.push(`id = ANY($${i})`)
-      params.push(validIds)
-      i++
-    }
+    conditions.push(`id = ANY($${i})`)
+    params.push(opts.ids)
+    i++
   }
 
   const whereSql = conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''

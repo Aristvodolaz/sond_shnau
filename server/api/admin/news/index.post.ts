@@ -1,23 +1,13 @@
 import { query } from '~/server/database/db'
 import { requireAuth } from '~/server/utils/auth'
-import { z } from 'zod'
+import { validBody } from '~/server/utils/validate'
+import { newsSchema } from '~/server/utils/schemas'
 import { apiCache } from '~/server/utils/cache'
-
-const newsSchema = z.object({
-  slug: z.string().min(1),
-  title: z.string().min(1),
-  date: z.string(),
-  preview: z.string().min(1),
-  content: z.string().min(1),
-  image: z.string().optional(),
-  published: z.boolean().default(true)
-})
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
 
-  const body = await readBody(event)
-  const data = newsSchema.parse(body)
+  const data = await validBody(event, newsSchema)
 
   const result = await query<{ id: number }>(`
     INSERT INTO news (slug, title, date, preview, content, image, published)

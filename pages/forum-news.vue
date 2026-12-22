@@ -77,10 +77,9 @@
                   {{ cleanTitle(items[0].title) }}
                 </h2>
                 <div
-                  v-if="items[0].content"
+                  v-if="items[0].contentSnippet"
                   class="forum-prose text-sm text-warm-600 line-clamp-3 mb-5 leading-relaxed"
-                  v-html="sanitizeContent(items[0].content)"
-                />
+                >{{ items[0].contentSnippet }}</div>
                 <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600 group-hover:text-primary-700 transition-colors">
                   Читать на форуме
                   <svg class="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -115,10 +114,9 @@
                     {{ cleanTitle(item.title) }}
                   </h3>
                   <div
-                    v-if="item.content"
+                    v-if="item.contentSnippet"
                     class="forum-prose text-xs text-warm-500 line-clamp-2 mb-4 leading-relaxed"
-                    v-html="sanitizeContent(item.content)"
-                  />
+                  >{{ item.contentSnippet }}</div>
                   <span class="inline-flex items-center gap-1 text-xs font-semibold text-primary-500 group-hover:text-primary-600 mt-auto transition-colors">
                     Читать
                     <svg class="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -184,14 +182,6 @@ function formatDate(dateString: string): string {
   return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function sanitizeContent(html: string): string {
-  if (!html) return ''
-  let cleaned = html.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-  cleaned = cleaned.replace(/<hr\s*\/?>/gi, '')
-  cleaned = cleaned.replace(/<img[^>]*>/gi, '')
-  if (cleaned.length > 300) cleaned = cleaned.substring(0, 300) + '…'
-  return cleaned
-}
 </script>
 
 <style scoped>

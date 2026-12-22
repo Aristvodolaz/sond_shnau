@@ -1,19 +1,12 @@
 import { requireAuth } from '~/server/utils/auth'
 import { query } from '~/server/database/db'
 import { deleteFromS3 } from '~/server/utils/storage'
+import { idParam } from '~/server/utils/validate'
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
 
-  const idParam = getRouterParam(event, 'id')
-  const id = Number(idParam)
-
-  if (!id || Number.isNaN(id)) {
-    throw createError({
-      statusCode: 400,
-      message: 'Invalid media id',
-    })
-  }
+  const id = idParam(event)
 
   const existing = await query<{ id: number; key: string }>(
     'SELECT id, key FROM media WHERE id = $1',

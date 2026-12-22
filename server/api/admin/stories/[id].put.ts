@@ -1,12 +1,14 @@
 import { query } from '~/server/database/db'
 import { requireAuth } from '~/server/utils/auth'
 import { apiCache } from '~/server/utils/cache'
+import { idParam, validBody } from '~/server/utils/validate'
+import { storySchema } from '~/server/utils/schemas'
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
 
-  const id = getRouterParam(event, 'id')
-  const body = await readBody(event)
+  const id = idParam(event)
+  const body = await validBody(event, storySchema)
 
   const result = await query(`
     UPDATE stories
@@ -16,14 +18,14 @@ export default defineEventHandler(async (event) => {
     RETURNING *
   `, [
     body.slug,
-    body.dog_name || body.dogName,
+    body.dog_name,
     body.year,
     body.part || null,
     body.preview,
     body.content,
-    JSON.stringify(body.photos || []),
-    body.before_photo || body.beforePhoto || null,
-    body.after_photo || body.afterPhoto || null,
+    JSON.stringify(body.photos),
+    body.before_photo || null,
+    body.after_photo || null,
     id
   ])
 

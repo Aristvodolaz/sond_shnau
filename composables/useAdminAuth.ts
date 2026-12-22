@@ -12,9 +12,6 @@ export const useAdminAuth = () => {
       if (error.statusCode === 401 || error.status === 401) {
         toast.error('Сессия истекла. Пожалуйста, войдите снова.')
         
-        // Clear any existing admin token
-        document.cookie = 'admin_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;'
-        
         // Redirect to login page
         await router.push('/admin/login')
         

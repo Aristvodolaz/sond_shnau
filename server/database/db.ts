@@ -1,4 +1,4 @@
-import { Pool, QueryResult } from 'pg'
+import { Pool, type QueryResult } from 'pg'
 import { dbConfig } from './config'
 
 // Create PostgreSQL connection pool
@@ -78,7 +78,9 @@ export async function query<T = any>(text: string, params?: any[]): Promise<Quer
     const start = Date.now()
     const res = await pool.query<T>(text, params)
     const duration = Date.now() - start
-    console.log('Executed query', { text: text.substring(0, 50), duration, rows: res.rowCount })
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('Executed query', { text: text.substring(0, 50), duration, rows: res.rowCount })
+    }
     return res
   } catch (error: any) {
     console.error('❌ Query execution failed:', {
@@ -108,6 +110,9 @@ export async function initDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `)
+
+    await query('ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_secret TEXT')
+    await query('ALTER TABLE users ADD COLUMN IF NOT EXISTS totp_last_step BIGINT')
 
     // Dogs table
     await query(`

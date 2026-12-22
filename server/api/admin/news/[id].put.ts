@@ -1,12 +1,14 @@
 import { query } from '~/server/database/db'
 import { requireAuth } from '~/server/utils/auth'
 import { apiCache } from '~/server/utils/cache'
+import { idParam, validBody } from '~/server/utils/validate'
+import { newsSchema } from '~/server/utils/schemas'
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
 
-  const id = getRouterParam(event, 'id')
-  const body = await readBody(event)
+  const id = idParam(event)
+  const body = await validBody(event, newsSchema)
 
   await query(`
     UPDATE news SET

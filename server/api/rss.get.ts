@@ -33,10 +33,10 @@ export default defineEventHandler(async (event) => {
     // Transform to our RssItem format
     const items: RssItem[] = feed.items.map(item => ({
       title: item.title || 'Без заголовка',
-      link: item.link || '#',
+      // Foreign feed: only http(s) links, plain-text snippet, never its HTML
+      link: /^https?:\/\//i.test(item.link || '') ? item.link : '#',
       pubDate: item.pubDate || new Date().toISOString(),
-      contentSnippet: item.contentSnippet,
-      content: item.content
+      contentSnippet: item.contentSnippet
     }))
 
     // Update cache

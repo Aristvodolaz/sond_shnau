@@ -1,22 +1,15 @@
 import { query } from '../../../database/db'
 import { requireAuth } from '~/server/utils/auth'
 import { apiCache } from '~/server/utils/cache'
+import { idParam, validBody } from '~/server/utils/validate'
+import { adoptedSchema } from '~/server/utils/schemas'
 
 export default defineEventHandler(async (event) => {
   // Require authentication
   await requireAuth(event)
 
-  const id = getRouterParam(event, 'id')
-  const body = await readBody(event)
-  const { name, type, year, city, photo, adoptionDate, forumUrl } = body
-
-  // Validate required fields
-  if (!name || !type || !year || !city || !photo) {
-    throw createError({
-      statusCode: 400,
-      message: 'Missing required fields'
-    })
-  }
+  const id = idParam(event)
+  const { name, type, year, city, photo, adoptionDate, forumUrl } = await validBody(event, adoptedSchema)
 
   try {
     // Update adopted dog

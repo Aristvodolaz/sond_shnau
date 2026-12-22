@@ -117,9 +117,7 @@ async function onFileChange(event: Event) {
       method: 'POST',
       body: formData,
       credentials: 'include',
-      headers: {
-        // let browser set Content-Type with boundary
-      },
+      headers: csrfHeaders(),
     })
 
     if (!response.ok) {
@@ -156,6 +154,7 @@ async function removeImage() {
     const response = await fetch(`/api/admin/upload/${mediaId.value}`, {
       method: 'DELETE',
       credentials: 'include',
+      headers: csrfHeaders(),
     })
 
     if (!response.ok) {

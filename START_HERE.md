@@ -1,3 +1,5 @@
+> ⚠️ Страницы `/setup` и `/reset-admin` удалены. Администратор заводится только из консоли: см. [SECURITY.md](SECURITY.md).
+
 # 🚀 НАЧАЛО РАБОТЫ
 
 ## Быстрый старт (3 шага)
@@ -21,7 +23,7 @@ npm run dev
 Откройте в браузере:
 
 ```
-http://localhost:3000/setup
+npm run db:init
 ```
 
 Нажмите кнопку **"Инициализировать базу данных"**
@@ -29,7 +31,7 @@ http://localhost:3000/setup
 Это создаст:
 - ✅ Все таблицы в PostgreSQL
 - ✅ Перенесёт данные из JSON файлов
-- ✅ Создаст админа (login: `admin`, password: `admin123`)
+- ✅ Создаст админа (login: `admin`, password: `<свой пароль>`)
 
 ---
 
@@ -41,7 +43,7 @@ http://localhost:3000/setup
 
 **🔐 Админка:** http://localhost:3000/admin/login
 - Логин: `admin`
-- Пароль: `admin123`
+- Пароль: `<свой пароль>`
 
 ⚠️ **ОБЯЗАТЕЛЬНО смените пароль после первого входа!**
 
@@ -66,11 +68,11 @@ http://localhost:3000/setup
 ## 🗄️ База данных
 
 **Подключение:**
-- Host: 155.212.216.148
+- Host: YOUR_DB_HOST
 - Port: 5432
 - Database: fond_shnau
-- User: my_user
-- Password: 123456
+- User: YOUR_DB_USER
+- Password: YOUR_DB_PASSWORD
 
 Настройки в файле: `server/database/config.ts`
 
@@ -105,8 +107,8 @@ http://localhost:3000/setup
 3. Проверьте логи в консоли
 
 **Не можете войти в админку?**
-1. Убедитесь что БД инициализирована (через `/setup`)
-2. Используйте: admin / admin123
+1. Убедитесь что БД инициализирована (через `npm run db:init`)
+2. Используйте: admin / <свой пароль>
 3. Очистите cookies браузера
 
 ---

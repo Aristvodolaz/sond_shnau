@@ -6,19 +6,22 @@ export default defineEventHandler(async (event) => {
   
   const siteUrl = 'https://schnauzer-fond.ru' // Replace with actual domain
 
+  const cdata = (v: unknown) => `<![CDATA[${String(v ?? '').replaceAll(']]>', ']]]]><![CDATA[>')}]]>`
+  const attr = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
+
   // Generate RSS feed
   const rssItems = result.rows.map((item: any) => {
     const pubDate = new Date(item.date).toUTCString()
-    const link = `${siteUrl}/news/${item.slug}`
+    const link = `${siteUrl}/news/${encodeURIComponent(item.slug)}`
     
     return `
     <item>
-      <title><![CDATA[${item.title}]]></title>
+      <title>${cdata(item.title)}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${pubDate}</pubDate>
-      <description><![CDATA[${item.preview}]]></description>
-      ${item.image ? `<enclosure url="${siteUrl}${item.image}" type="image/jpeg" />` : ''}
+      <description>${cdata(item.preview)}</description>
+      ${item.image ? `<enclosure url="${attr(siteUrl + item.image)}" type="image/jpeg" />` : ''}
     </item>`
   }).join('')
 

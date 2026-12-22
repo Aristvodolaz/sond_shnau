@@ -1,3 +1,5 @@
+> ⚠️ Страницы `/setup` и `/reset-admin` удалены. Администратор заводится только из консоли: см. [SECURITY.md](SECURITY.md).
+
 # Database Setup Guide
 
 ## Issue: Connection Timeout Error
@@ -60,14 +62,14 @@ DB_SSL=false
 
 ## Remote Database Connection
 
-If you need to connect to the remote database at `155.212.216.148`:
+If you need to connect to the remote database at `YOUR_DB_HOST`:
 
 1. **Verify server is reachable:**
    ```bash
    # Test connection (should respond in <1 second if reachable)
-   telnet 155.212.216.148 5432
+   telnet YOUR_DB_HOST 5432
    # or
-   nc -zv 155.212.216.148 5432
+   nc -zv YOUR_DB_HOST 5432
    ```
 
 2. **Check with database administrator:**
@@ -78,11 +80,11 @@ If you need to connect to the remote database at `155.212.216.148`:
 
 3. **Update `.env` file:**
    ```env
-   DB_HOST=155.212.216.148
+   DB_HOST=YOUR_DB_HOST
    DB_PORT=5432
    DB_NAME=fond_shnau
-   DB_USER=my_user
-   DB_PASSWORD=123456
+   DB_USER=YOUR_DB_USER
+   DB_PASSWORD=YOUR_DB_PASSWORD
    DB_SSL=false  # or true if SSL is required
    ```
 

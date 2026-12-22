@@ -1,5 +1,6 @@
 import { getObjectFromS3 } from '~/server/utils/storage'
 import { isStoragePhotoHost } from '~/server/utils/photoUrl'
+import { sniffImage } from '~/server/utils/imageType'
 
 function extractObjectKeyFromUrl(rawUrl: string): string {
   const bucket = process.env.S3_BUCKET || ''
@@ -65,14 +66,20 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Media not found' })
     }
 
-    const contentType = result.ContentType || 'application/octet-stream'
     const buffer = await streamToBuffer(result.Body)
 
     if (!buffer.length) {
       throw createError({ statusCode: 404, message: 'Media not found' })
     }
 
-    setHeader(event, 'Content-Type', contentType)
+    // The bucket may hold other files; anything that is not an image stays private
+    const image = sniffImage(buffer)
+    if (!image) {
+      throw createError({ statusCode: 404, message: 'Media not found' })
+    }
+
+    setHeader(event, 'Content-Type', image.mime)
+    setHeader(event, 'Content-Security-Policy', "default-src 'none'; sandbox")
     setHeader(event, 'Content-Length', String(buffer.length))
     setHeader(event, 'Cache-Control', 'public, max-age=86400, s-maxage=86400')
     if (result.ETag) {

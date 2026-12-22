@@ -1,6 +1,8 @@
 import { requireAuth } from '~/server/utils/auth'
 import { query } from '~/server/database/db'
 import { uploadBufferToS3 } from '~/server/utils/storage'
+import { sniffImage } from '~/server/utils/imageType'
+import { rateLimit } from '~/server/utils/rateLimit'
 
 // Must stay below reverse-proxy limits (nginx default is 1m — raise client_max_body_size on the server)
 const DEFAULT_MAX_MB = 25
@@ -12,39 +14,18 @@ const maxSizeBytes =
   (Number(process.env.UPLOAD_MAX_FILE_SIZE_MB || DEFAULT_MAX_MB) || DEFAULT_MAX_MB) *
   1024 *
   1024
-
-// simple in-memory rate limit per IP for uploads
-const uploadCounters = new Map<string, { count: number; resetAt: number }>()
 const UPLOAD_LIMIT_PER_MINUTE = Number(process.env.UPLOAD_RATE_LIMIT_PER_MINUTE || '20')
-
-function checkRateLimit(ip: string) {
-  const now = Date.now()
-  const bucket = uploadCounters.get(ip)
-
-  if (!bucket || bucket.resetAt < now) {
-    uploadCounters.set(ip, { count: 1, resetAt: now + 60_000 })
-    return
-  }
-
-  if (bucket.count >= UPLOAD_LIMIT_PER_MINUTE) {
-    throw createError({
-      statusCode: 429,
-      message: 'Too many upload requests. Please try again later.',
-    })
-  }
-
-  bucket.count += 1
-}
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
 
-  const ip =
-    getHeader(event, 'x-forwarded-for')?.split(',')[0].trim() ||
-    event.node.req.socket.remoteAddress ||
-    'unknown'
+  await rateLimit(event, 'upload', UPLOAD_LIMIT_PER_MINUTE, 60)
 
-  checkRateLimit(ip)
+  // Reject before buffering the body; 64 KB covers multipart framing
+  const length = Number(getHeader(event, 'content-length'))
+  if (!length || length > maxSizeBytes + 65536) {
+    throw createError({ statusCode: 413, message: `File is too large. Max size is ${maxSizeBytes / (1024 * 1024)}MB` })
+  }
 
   const formData = await readMultipartFormData(event)
 
@@ -82,29 +63,17 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const mimeType = filePart.type || 'application/octet-stream'
-
-  if (!allowedMimeTypes.includes(mimeType)) {
-    throw createError({
-      statusCode: 400,
-      message: 'Unsupported file type',
-    })
-  }
-
-  // Basic security: allow only known image extensions
-  const lowerName = filePart.filename.toLowerCase()
-  if (!lowerName.match(/\.(jpg|jpeg|png|webp)$/)) {
+  const image = sniffImage(buffer)
+  if (!image || !allowedMimeTypes.includes(image.mime)) {
     throw createError({
       statusCode: 400,
       message: 'Only JPG, PNG and WEBP images are allowed',
     })
   }
 
-  const uploaded = await uploadBufferToS3(
-    buffer,
-    mimeType,
-    filePart.filename,
-  )
+  // The stored name keeps the original stem but gets the extension that matches the content
+  const stem = filePart.filename.replace(/\.[^.]*$/, '').slice(0, 80)
+  const uploaded = await uploadBufferToS3(buffer, image.mime, `${stem}.${image.ext}`)
 
   const result = await query<{ id: number }>(
     `

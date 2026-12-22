@@ -1,12 +1,14 @@
 import { query } from '~/server/database/db'
 import { requireAuth } from '~/server/utils/auth'
 import { apiCache } from '~/server/utils/cache'
+import { idParam, validBody } from '~/server/utils/validate'
+import { dogSchema } from '~/server/utils/schemas'
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
 
-  const id = getRouterParam(event, 'id')
-  const body = await readBody(event)
+  const id = idParam(event)
+  const body = await validBody(event, dogSchema)
 
   await query(`
     UPDATE dogs SET
@@ -23,7 +25,7 @@ export default defineEventHandler(async (event) => {
     body.curator_name, body.curator_phone, body.curator_email || null,
     body.curator_whatsapp || null, body.curator_telegram || null,
     JSON.stringify(body.photos), body.description ?? '', JSON.stringify(body.features),
-    body.health, body.character, body.story ?? '', body.forum_topic_url ?? null,
+    body.health, body.character, body.story ?? '', body.forum_topic_url,
     body.status, body.age_months ?? null, body.date_added,
     id
   ])

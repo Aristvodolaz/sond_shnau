@@ -37,25 +37,14 @@ const fileEnv = loadDotEnv(path.join(root, '.env'))
 const defaults = {
   NODE_ENV: 'production',
   PORT: 8448,
-  HOST: '0.0.0.0',
+  // Only the reverse proxy on this machine may reach the app (plain HTTP)
+  HOST: '127.0.0.1',
   RSS_FEED_URL: 'https://pet-help.ru/forum/feed.php?mode=topics_active',
-}
-
-/** Fallback if .env is missing (prefer setting everything in .env on the server) */
-const legacyFallback = {
-  ADMIN_USERNAME: 'fond_admin',
-  ADMIN_PASSWORD: 'Schnauzer2026!SecurePass',
-  DB_HOST: '155.212.216.148',
-  DB_PORT: '5432',
-  DB_NAME: 'fond_shnau',
-  DB_USER: 'my_user',
-  DB_PASSWORD: '123456',
-  DB_SSL: 'false',
 }
 
 // PM2 applies env_production only with: pm2 start ecosystem.config.cjs --env production
 // Without --env production, only `env` is used — duplicate merged vars so S3_* always load.
-const mergedEnv = { ...defaults, ...legacyFallback, ...fileEnv }
+const mergedEnv = { ...defaults, ...fileEnv }
 
 module.exports = {
   apps: [

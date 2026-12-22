@@ -1,12 +1,13 @@
 import { query } from '../../../database/db'
 import { requireAuth } from '~/server/utils/auth'
+import { idParam } from '~/server/utils/validate'
 import { apiCache } from '~/server/utils/cache'
 
 export default defineEventHandler(async (event) => {
   // Require authentication
   await requireAuth(event)
 
-  const id = getRouterParam(event, 'id')
+  const id = idParam(event)
 
   try {
     // Delete adopted dog

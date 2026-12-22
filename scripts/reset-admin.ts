@@ -1,48 +1,17 @@
-/**
- * Script to reset admin user credentials
- * Usage: npm run admin:reset
- */
+/** Replaces all admins with ADMIN_USERNAME / ADMIN_PASSWORD from .env. Usage: npm run admin:reset */
+import { query, pool } from '../server/database/db'
+import { hashPassword } from '../server/utils/password'
 
-import { query, pool } from '../server/database/db.js'
-import { hashPassword } from '../server/utils/auth.js'
-
-async function resetAdmin() {
-  try {
-    console.log('🔄 Resetting admin user...')
-    
-    // Get credentials from environment
-    const adminUsername = process.env.ADMIN_USERNAME
-    const adminPassword = process.env.ADMIN_PASSWORD
-    
-    if (!adminUsername || !adminPassword) {
-      console.error('❌ ADMIN_USERNAME and ADMIN_PASSWORD must be set in .env')
-      process.exit(1)
-    }
-    
-    // Delete all existing users
-    await query('DELETE FROM users')
-    console.log('✅ Deleted all existing users')
-    
-    // Create new admin with secure hash
-    const hashedPassword = hashPassword(adminPassword)
-    await query(
-      'INSERT INTO users (username, password) VALUES ($1, $2)',
-      [adminUsername, hashedPassword]
-    )
-    
-    console.log(`✅ Admin user created successfully!`)
-    console.log(`   Username: ${adminUsername}`)
-    console.log(`   Password: [hidden for security]`)
-    console.log('')
-    console.log('🔒 Keep your credentials secure!')
-    console.log('📝 You can now login at /admin/login')
-    
-  } catch (error: any) {
-    console.error('❌ Error resetting admin:', error.message)
-    process.exit(1)
-  } finally {
-    await pool.end()
-  }
+const username = process.env.ADMIN_USERNAME
+const password = process.env.ADMIN_PASSWORD
+if (!username || !password) {
+  console.error('❌ ADMIN_USERNAME and ADMIN_PASSWORD must be set in .env')
+  process.exit(1)
 }
 
-resetAdmin()
+// Hash first: a rejected password must not leave the site without an admin
+const hash = hashPassword(password)
+await query('DELETE FROM users')
+await query('INSERT INTO users (username, password) VALUES ($1, $2)', [username, hash])
+console.log(`✅ Admin "${username}" created. Now enable 2FA: npm run admin:2fa -- ${username}`)
+await pool.end()

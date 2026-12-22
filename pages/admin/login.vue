@@ -44,6 +44,24 @@
           />
         </div>
 
+        <div>
+          <label for="code" class="block text-sm font-medium text-warm-700 mb-2">
+            Код из приложения-аутентификатора
+          </label>
+          <input
+            id="code"
+            v-model="code"
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+            class="w-full px-4 py-3 border border-warm-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+            placeholder="123456"
+          />
+        </div>
+
         <div v-if="error" class="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-800">
           {{ error }}
         </div>
@@ -76,6 +94,7 @@ useHead({
 const router = useRouter()
 const username = ref('')
 const password = ref('')
+const code = ref('')
 const loading = ref(false)
 const error = ref('')
 
@@ -88,7 +107,8 @@ const handleLogin = async () => {
       method: 'POST',
       body: {
         username: username.value,
-        password: password.value
+        password: password.value,
+        code: code.value
       }
     })
 
