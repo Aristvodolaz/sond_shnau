@@ -4,7 +4,7 @@ function isProxiedStorageHost(hostname: string): boolean {
   return false
 }
 
-function toAbsoluteStorageUrl(url: string): string {
+function toAbsoluteStorageUrl(url: string, publicBase: string): string {
   const trimmed = url.trim()
   if (!trimmed) return ''
 
@@ -16,8 +16,7 @@ function toAbsoluteStorageUrl(url: string): string {
     return trimmed
   }
 
-  const config = useRuntimeConfig()
-  const base = String(config.public.s3PublicBaseUrl || '').replace(/\/$/, '')
+  const base = publicBase.replace(/\/$/, '')
   if (base) {
     return `${base}/${trimmed.replace(/^\/+/, '')}`
   }
@@ -26,11 +25,14 @@ function toAbsoluteStorageUrl(url: string): string {
 }
 
 export const useMediaUrl = () => {
+  // Read during setup: resolveMediaUrl also runs inside head computeds, where Nuxt context is gone
+  const publicBase = String(useRuntimeConfig().public.s3PublicBaseUrl || '')
+
   /** width is honoured only for storage photos served through /api/media (480, 960 or 1600) */
   const resolveMediaUrl = (url?: string | null, width?: number): string => {
     if (!url?.trim()) return ''
 
-    const absolute = toAbsoluteStorageUrl(url)
+    const absolute = toAbsoluteStorageUrl(url, publicBase)
     if (!absolute) return ''
 
     if (absolute.startsWith('/') && !absolute.startsWith('//')) {
