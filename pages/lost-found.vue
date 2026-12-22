@@ -126,13 +126,9 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import { config } from '~/utils/config'
 
 // SEO
-useHead({
-  title: 'Пропал / найден',
-  meta: [
-    { name: 'description', content: 'Что делать, если ваш шнауцер потерялся или вы нашли собаку. Инструкции и контакты для быстрой помощи.' }
-  ]
-})
+useSeo({ ...PAGE_META['/lost-found'] })
 </script>

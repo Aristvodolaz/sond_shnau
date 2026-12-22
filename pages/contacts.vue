@@ -182,12 +182,10 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import { config } from '~/utils/config'
 
-useHead({
-  title: 'Контакты',
-  meta: [{ name: 'description', content: 'Контакты фонда помощи шнауцерам: телефон, email, социальные сети.' }]
-})
+useSeo({ ...PAGE_META['/contacts'], pageType: 'ContactPage' })
 
 const { data: contacts } = await useFetch('/api/contacts', {
   default: () => ({

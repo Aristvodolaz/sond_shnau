@@ -53,15 +53,26 @@ const slug = route.params.slug as string
 const { resolveMediaUrl } = useMediaUrl()
 
 // Fetch news from API
-const { data: newsItem } = await useFetch<NewsItem>(`/api/news/${slug}`)
+const { data: newsItem, error } = await useFetch<NewsItem>(`/api/news/${slug}`)
 
 // SEO
-useHead({
-  title: newsItem.value ? newsItem.value.title : 'Новость не найдена',
-  meta: newsItem.value ? [
-    { name: 'description', content: newsItem.value.preview }
-  ] : []
-})
+if (!newsItem.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, error.value?.statusCode || 404)
+}
+
+const item = newsItem.value
+useSeo(
+  item
+    ? {
+        title: item.title,
+        description: item.preview,
+        image: item.image,
+        ogType: 'article',
+        nodes: [{ '@type': 'NewsArticle', headline: item.title, datePublished: String(item.date).slice(0, 10), publisher: { '@id': 'https://pet-help.ru/#organization' } }]
+      }
+    : { title: 'Новость не найдена', description: 'Такой новости нет.', noindex: true }
+)
 
 const formatDate = (dateString: string) => {
   const date = new Date(dateString)

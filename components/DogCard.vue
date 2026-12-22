@@ -6,15 +6,22 @@
       <div class="w-full h-full rounded-xl overflow-hidden relative group-hover:shadow-lg transition-all duration-500 border border-warm-200">
         <template v-if="coverPhoto">
           <img
-            :src="resolveMediaUrl(coverPhoto)"
+            :src="resolveMediaUrl(coverPhoto, 480)"
+            alt=""
+            loading="lazy"
             aria-hidden="true"
             class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
           />
           <img
-            :src="resolveMediaUrl(coverPhoto)"
-            :alt="dog.name"
+            :src="resolveMediaUrl(coverPhoto, 960)"
+            :srcset="coverSrcset"
+            sizes="(min-width: 1280px) 300px, (min-width: 640px) 50vw, 100vw"
+            :alt="alt"
+            width="640"
+            height="480"
             class="relative w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
-            loading="lazy"
+            :loading="eager ? 'eager' : 'lazy'"
+            :fetchpriority="eager ? 'high' : undefined"
           />
         </template>
         <div v-else class="w-full h-full bg-warm-50 flex flex-col items-center justify-center gap-2 text-warm-300">
@@ -109,8 +116,16 @@
 
 <script setup lang="ts">
 import type { Dog } from '~/types'
+import { dogMeta } from '~/utils/seo'
 
-const props = defineProps<{ dog: Dog }>()
+const props = defineProps<{ dog: Dog; eager?: boolean }>()
+
+const alt = computed(() => dogMeta(props.dog).alt)
+// Only proxied storage photos can be resized; other URLs get no srcset
+const coverSrcset = computed(() => {
+  const small = resolveMediaUrl(coverPhoto.value, 480)
+  return small.startsWith('/api/media') ? `${small} 480w, ${resolveMediaUrl(coverPhoto.value, 960)} 960w` : undefined
+})
 
 const coverPhoto = computed(() => {
   const photo = props.dog.photos?.find((p) => {

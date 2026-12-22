@@ -165,11 +165,7 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 // SEO
-useHead({
-  title: 'Юридический отдел',
-  meta: [
-    { name: 'description', content: 'Правовая информация о защите прав животных, обязанностях владельцев собак и ответственности за жестокое обращение.' }
-  ]
-})
+useSeo({ ...PAGE_META['/useful/legal'] })
 </script>

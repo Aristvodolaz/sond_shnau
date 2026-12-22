@@ -26,7 +26,8 @@ function toAbsoluteStorageUrl(url: string): string {
 }
 
 export const useMediaUrl = () => {
-  const resolveMediaUrl = (url?: string | null): string => {
+  /** width is honoured only for storage photos served through /api/media (480, 960 or 1600) */
+  const resolveMediaUrl = (url?: string | null, width?: number): string => {
     if (!url?.trim()) return ''
 
     const absolute = toAbsoluteStorageUrl(url)
@@ -39,7 +40,7 @@ export const useMediaUrl = () => {
     try {
       const parsed = new URL(absolute)
       if (isProxiedStorageHost(parsed.hostname)) {
-        return `/api/media?url=${encodeURIComponent(absolute)}`
+        return `/api/media?url=${encodeURIComponent(absolute)}${width ? `&w=${width}` : ''}`
       }
     } catch {
       return absolute

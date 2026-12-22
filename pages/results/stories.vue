@@ -79,17 +79,13 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import type { Story } from '~/types'
 
 const { resolveMediaUrl } = useMediaUrl()
 
 // SEO
-useHead({
-  title: 'Счастливые истории',
-  meta: [
-    { name: 'description', content: 'Трогательные истории спасения и преображения шнауцеров, обретших новый дом и любящую семью.' }
-  ]
-})
+useSeo({ ...PAGE_META['/results/stories'], pageType: 'CollectionPage' })
 
 
 // Fetch stories from API

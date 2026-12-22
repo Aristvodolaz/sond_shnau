@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { getObjectFromS3 } from '~/server/utils/storage'
 import { isStoragePhotoHost } from '~/server/utils/photoUrl'
 import { sniffImage } from '~/server/utils/imageType'
@@ -47,6 +48,25 @@ async function streamToBuffer(body: unknown): Promise<Buffer> {
   return Buffer.concat(chunks)
 }
 
+// shortcut: per-process cache of 200 copies; add nginx proxy_cache if media load grows
+const copies = new Map<string, Buffer>()
+
+/** Falls back to the original when the file cannot be converted */
+async function resizedCopy(cacheKey: string, buffer: Buffer, width: number): Promise<Buffer> {
+  const cached = copies.get(cacheKey)
+  if (cached) return cached
+  try {
+    const animated = ((await sharp(buffer).metadata()).pages ?? 1) > 1
+    const image = sharp(buffer, { animated, failOn: 'none', limitInputPixels: 100_000_000 })
+    const copy = await (animated ? image : image.rotate()).resize({ width, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer()
+    if (copies.size >= 200) copies.delete(copies.keys().next().value!)
+    copies.set(cacheKey, copy)
+    return copy
+  } catch {
+    return buffer
+  }
+}
+
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
   const rawUrl = String(query.url || '')
@@ -78,15 +98,18 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Media not found' })
     }
 
-    setHeader(event, 'Content-Type', image.mime)
+    const width = Number(query.w)
+    const body = [480, 960, 1600].includes(width) ? await resizedCopy(`${width}:${result.ETag}:${key}`, buffer, width) : buffer
+
+    setHeader(event, 'Content-Type', body === buffer ? image.mime : 'image/webp')
     setHeader(event, 'Content-Security-Policy', "default-src 'none'; sandbox")
-    setHeader(event, 'Content-Length', String(buffer.length))
+    setHeader(event, 'Content-Length', String(body.length))
     setHeader(event, 'Cache-Control', 'public, max-age=86400, s-maxage=86400')
     if (result.ETag) {
-      setHeader(event, 'ETag', result.ETag)
+      setHeader(event, 'ETag', body === buffer ? result.ETag : `W/"${result.ETag.replaceAll('"', '')}-${width}"`)
     }
 
-    return buffer
+    return body
   } catch (err: unknown) {
     const e = err as { statusCode?: number }
     if (e.statusCode) throw err

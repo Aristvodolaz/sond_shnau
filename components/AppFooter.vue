@@ -99,6 +99,8 @@ const quickLinks = [
   { label: 'Помочь проекту', to: '/support' },
   { label: 'Потеряшки', to: '/lost-found' },
   { label: 'О нас', to: '/about' },
+  { label: 'Правила', to: '/about/rules' },
+  { label: 'В памяти', to: '/results/memorial' },
   { label: 'Форум', to: config.FORUM_URL, external: true }
 ]
 </script>

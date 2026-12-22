@@ -51,13 +51,15 @@
               <div class="w-full h-full rounded-[1.5rem] overflow-hidden bg-warm-50 relative">
                 <template v-if="currentPhoto">
                   <img
-                    :src="resolveMediaUrl(currentPhoto)"
+                    :src="resolveMediaUrl(currentPhoto, 480)"
+                    alt=""
                     aria-hidden="true"
                     class="absolute inset-0 w-full h-full object-cover blur-2xl opacity-40 scale-110 pointer-events-none"
                   />
                   <img
-                    :src="resolveMediaUrl(currentPhoto)"
-                    :alt="dog.name"
+                    :src="resolveMediaUrl(currentPhoto, 960)"
+                    :alt="photoAlt"
+                    fetchpriority="high"
                     class="relative w-full h-full object-contain transition-transform duration-700 group-hover:scale-[1.03]"
                   />
                 </template>
@@ -72,6 +74,7 @@
                   <button
                     type="button"
                     class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg hover:bg-white active:scale-90 transition-all z-10"
+                    aria-label="Предыдущее фото"
                     @click.stop="prevPhoto"
                   >
                     <svg class="w-5 h-5 text-warm-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -81,6 +84,7 @@
                   <button
                     type="button"
                     class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/90 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg hover:bg-white active:scale-90 transition-all z-10"
+                    aria-label="Следующее фото"
                     @click.stop="nextPhoto"
                   >
                     <svg class="w-5 h-5 text-warm-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,6 +157,7 @@
                     ? 'border-primary-400 bg-primary-50 text-primary-500'
                     : 'border-warm-200 text-warm-400 hover:border-primary-300 hover:text-primary-500 bg-white shadow-sm'
                 ]"
+                :aria-label="favorited ? 'Убрать из избранного' : 'Добавить в избранное'"
                 @click="toggleFav"
               >
                 <svg class="w-5 h-5" :fill="favorited ? 'currentColor' : 'none'" stroke="currentColor" viewBox="0 0 24 24">
@@ -299,7 +304,7 @@
         <!-- Related animals -->
         <section v-if="related.length" class="mt-16 pt-10 border-t border-warm-200">
           <h2 class="font-display font-semibold text-2xl md:text-3xl text-warm-900 mb-8">
-            Ещё в {{ dog.city }}
+            {{ sameCity ? `Ещё в ${dog.city}` : 'Другие шнауцеры ищут дом' }}
           </h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             <DogCard v-for="d in related" :key="d.id" :dog="d" />
@@ -313,7 +318,7 @@
           <button class="btn-primary flex-1 py-3 text-sm" @click="requestOpen = true">
             Хочу забрать
           </button>
-          <a :href="telHref()" class="w-12 h-12 flex items-center justify-center rounded-xl bg-warm-50 border border-warm-200 text-warm-700 hover:bg-warm-100 transition-colors shrink-0">
+          <a aria-label="Позвонить куратору" :href="telHref()" class="w-12 h-12 flex items-center justify-center rounded-xl bg-warm-50 border border-warm-200 text-warm-700 hover:bg-warm-100 transition-colors shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
@@ -321,6 +326,7 @@
           <a
             v-if="dog.forumTopicUrl"
             :href="dog.forumTopicUrl"
+            aria-label="Тема на форуме"
             target="_blank"
             rel="noopener noreferrer"
             class="w-12 h-12 flex items-center justify-center rounded-xl bg-primary-50 border border-primary-200 text-primary-700 hover:bg-primary-100 transition-colors shrink-0"
@@ -401,6 +407,8 @@
 </template>
 
 <script setup lang="ts">
+import { absoluteUrl, dogMeta } from '~/utils/seo'
+import { track } from '~/utils/analytics'
 import type { AnimalListResponse, Dog } from '~/types'
 
 const route = useRoute()
@@ -410,13 +418,14 @@ const { statusLabel, breedLabel } = useAnimalLabels()
 const { tgUrl } = useContactLinks()
 const { has, toggle } = useFavorites()
 
-const { data: dog, pending } = await useFetch<Dog>(`/api/animals/${slug}`)
+const { data: dog, error, pending } = await useFetch<Dog>(`/api/animals/${slug}`)
 const currentPhoto = ref('')
 const currentPhotoIndex = ref(0)
 const requestOpen = ref(false)
 const lightboxOpen = ref(false)
 
 watch(lightboxOpen, (val) => {
+  if (val) track('dog_gallery_open')
   if (import.meta.client) {
     document.body.style.overflow = val ? 'hidden' : ''
   }
@@ -471,26 +480,42 @@ const tgHref = computed(() => dog.value?.curator.telegram ? tgUrl(dog.value.cura
 const favorited = computed(() => dog.value ? has(dog.value.id) : false)
 const toggleFav = () => { if (dog.value) toggle(dog.value.id) }
 
-const related = ref<Dog[]>([])
+// Rendered on the server, so search engines see the links to other dogs
+const { data: related } = await useAsyncData(`related:${slug}`, async () => {
+  if (!dog.value) return []
+  const others = async (city?: string) =>
+    (await $fetch<AnimalListResponse>('/api/animals', { query: { city, status: 'looking', pageSize: '7' } })).items
+      .filter(x => x.id !== dog.value!.id)
+      .slice(0, 3)
+  const local = await others(dog.value.city)
+  return local.length ? local : await others()
+}, { default: () => [] as Dog[] })
 
-watch(dog, async (d) => {
-  if (!d) { related.value = []; return }
-  try {
-    const res = await $fetch<AnimalListResponse>('/api/animals', {
-      query: { city: d.city, status: 'looking', pageSize: '7' }
-    })
-    related.value = res.items.filter(x => x.id !== d.id).slice(0, 3)
-  } catch {
-    related.value = []
-  }
-}, { immediate: true })
+const sameCity = computed(() => related.value.every(d => d.city === dog.value?.city))
 
-useHead(() => {
+if (!dog.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, error.value?.statusCode || 404)
+}
+
+useSeo(() => {
   const d = dog.value
-  if (!d) return { title: 'Животное' }
+  if (!d) return { title: 'Анкета не найдена', description: 'Такой анкеты нет. Посмотрите других шнауцеров, которые ищут дом.', noindex: true }
+  const meta = dogMeta(d)
+  const image = d.photos[0] ? absoluteUrl(resolveMediaUrl(d.photos[0])) : undefined
   return {
-    title: d.name,
-    meta: [{ name: 'description', content: `${d.name} — ${breedLabel(d.type)}, ${d.age}, ${d.city}.` }]
+    title: meta.title,
+    description: meta.description,
+    image: d.photos[0],
+    about: { '@type': 'Thing', name: d.name, description: meta.description, ...(image ? { image } : {}) },
+    published: String(d.dateAdded).slice(0, 10),
+    crumbs: [
+      { name: 'Главная', path: '/' },
+      { name: 'Шнауцеры', path: '/animals' },
+      { name: d.name, path: `/animals/${d.slug}` }
+    ]
   }
 })
+
+const photoAlt = computed(() => (dog.value ? dogMeta(dog.value).alt : ''))
 </script>

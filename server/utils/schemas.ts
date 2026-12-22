@@ -90,3 +90,14 @@ export const requestSchema = z.object({
   message: z.string().trim().max(5000).optional(),
   preferredChannel: z.enum(['phone', 'whatsapp', 'telegram', 'email']).default('phone')
 })
+
+export const seoSchema = z.object({
+  path: z.string().max(500).regex(/^\/[^?#\s]*$/),
+  title: optionalText(200),
+  description: optionalText(400),
+  og_title: optionalText(200),
+  og_description: optionalText(400),
+  og_image: optionalText(2000),
+  canonical: link,
+  noindex: z.boolean().default(false)
+})

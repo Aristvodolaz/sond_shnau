@@ -178,10 +178,8 @@
 </template>
 
 <script setup lang="ts">
-useHead({
-  title: 'Информация',
-  meta: [{ name: 'description', content: 'Информация о фонде помощи шнауцерам: кто мы, правила, ответы на вопросы и юридическая информация.' }]
-})
+import { PAGE_META } from '~/utils/seo'
+useSeo({ ...PAGE_META['/about'], pageType: 'AboutPage' })
 
 const activities = [
   { 

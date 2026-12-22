@@ -57,7 +57,9 @@ const { data, pending } = await useFetch<AnimalListResponse>('/api/animals', {
 
 const items = computed(() => data.value?.items || [])
 
-useHead({
-  title: 'Избранное | Фонд помощи шнауцерам'
+useSeo({
+  title: 'Избранное',
+  description: 'Отмеченные вами анкеты шнауцеров.',
+  noindex: true
 })
 </script>

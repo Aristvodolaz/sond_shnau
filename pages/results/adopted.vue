@@ -140,12 +140,10 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import type { AdoptedDog } from '~/types'
 
-useHead({
-  title: 'Шнауцеры дома',
-  meta: [{ name: 'description', content: 'Архив пристроенных шнауцеров. Счастливые истории собак, которые обрели любящие семьи.' }]
-})
+useSeo({ ...PAGE_META['/results/adopted'], pageType: 'CollectionPage' })
 
 const PAGE_SIZE = 30
 

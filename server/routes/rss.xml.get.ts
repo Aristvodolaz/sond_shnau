@@ -1,10 +1,11 @@
 import { query } from '~/server/database/db'
+import { SITE_URL, absoluteUrl } from '~/utils/seo'
 
 export default defineEventHandler(async (event) => {
   // Fetch news from database
   const result = await query('SELECT * FROM news WHERE published = true ORDER BY date DESC LIMIT 20')
   
-  const siteUrl = 'https://schnauzer-fond.ru' // Replace with actual domain
+  const siteUrl = SITE_URL
 
   const cdata = (v: unknown) => `<![CDATA[${String(v ?? '').replaceAll(']]>', ']]]]><![CDATA[>')}]]>`
   const attr = (v: string) => v.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -21,7 +22,7 @@ export default defineEventHandler(async (event) => {
       <guid isPermaLink="true">${link}</guid>
       <pubDate>${pubDate}</pubDate>
       <description>${cdata(item.preview)}</description>
-      ${item.image ? `<enclosure url="${attr(siteUrl + item.image)}" type="image/jpeg" />` : ''}
+      ${item.image ? `<enclosure url="${attr(absoluteUrl(item.image))}" type="image/jpeg" />` : ''}
     </item>`
   }).join('')
 

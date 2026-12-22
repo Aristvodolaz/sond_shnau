@@ -167,11 +167,7 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 // SEO
-useHead({
-  title: 'ЧаВо',
-  meta: [
-    { name: 'description', content: 'Ответы на часто задаваемые вопросы о фонде помощи шнауцерам, пристройстве и уходе за собаками.' }
-  ]
-})
+useSeo({ ...PAGE_META['/useful/faq'] })
 </script>

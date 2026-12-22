@@ -5,6 +5,10 @@ export default defineNuxtConfig({
 
   // No CORS headers anywhere: browsers allow only our own origin. CSP is set in server/plugins/csp.ts
   routeRules: {
+    // Old catalog addresses
+    '/dogs': { redirect: { to: '/animals', statusCode: 301 } },
+    '/dogs/**': { redirect: { to: '/animals/**', statusCode: 301 } },
+    '/admin/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/**': {
       headers: {
         'Strict-Transport-Security': 'max-age=31536000',
@@ -35,11 +39,7 @@ export default defineNuxtConfig({
         lang: 'ru'
       },
       meta: [
-        { name: 'description', content: 'Фонд помощи шнауцерам. Пристройство собак в добрые руки, помощь потерявшимся, истории спасения.' },
-        { property: 'og:type', content: 'website' },
-        { property: 'og:title', content: 'Фонд помощи шнауцерам' },
-        { property: 'og:description', content: 'Пристройство шнауцеров, истории спасения и помощь собакам в нужде' },
-        { name: 'twitter:card', content: 'summary_large_image' }
+        { name: 'description', content: 'Фонд помощи шнауцерам. Пристройство собак в добрые руки, помощь потерявшимся, истории спасения.' }
       ],
       link: [
         { rel: 'icon', type: 'image/png', href: '/images/logo/logo.png' },
@@ -87,12 +87,6 @@ export default defineNuxtConfig({
     quality: 85
   },
 
-  nitro: {
-    prerender: {
-      crawlLinks: true,
-      routes: ['/rss.xml']
-    }
-  },
 
   typescript: {
     strict: true,

@@ -189,11 +189,7 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 // SEO
-useHead({
-  title: 'Правила Фонда',
-  meta: [
-    { name: 'description', content: 'Правила работы фонда помощи шнауцерам: приём собак, пристройство, работа кураторов, финансовая прозрачность.' }
-  ]
-})
+useSeo({ ...PAGE_META['/about/rules'] })
 </script>

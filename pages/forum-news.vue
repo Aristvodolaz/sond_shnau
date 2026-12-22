@@ -153,9 +153,10 @@ interface RssItem {
   content?: string
 }
 
-useHead({
-  title: 'Новости форума — Фонд помощи шнауцерам',
-  meta: [{ name: 'description', content: 'Последние новости и обновления с форума помощи шнауцерам' }]
+useSeo({
+  title: 'Новости форума',
+  description: 'Последние темы форума помощи шнауцерам.',
+  noindex: true
 })
 
 const { data: items, pending, error, refresh } = await useFetch<RssItem[]>('/api/rss')

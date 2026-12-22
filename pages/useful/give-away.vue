@@ -166,13 +166,9 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 // SEO
-useHead({
-  title: 'Отдать шнауцера',
-  meta: [
-    { name: 'description', content: 'Как передать шнауцера в фонд, если вы не можете больше содержать собаку. Анкета и процесс передачи.' }
-  ]
-})
+useSeo({ ...PAGE_META['/useful/give-away'] })
 
 const questionnaireRef = ref<HTMLElement | null>(null)
 const copied = ref(false)

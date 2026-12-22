@@ -1,5 +1,8 @@
-import { Pool, type QueryResult } from 'pg'
+import { Pool, types, type QueryResult } from 'pg'
 import { dbConfig } from './config'
+
+// DATE stays 'YYYY-MM-DD'; as a JS Date it shifts a day when serialised to UTC
+types.setTypeParser(1082, (value) => value)
 
 // Create PostgreSQL connection pool
 export const pool = new Pool(dbConfig)

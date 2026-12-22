@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import { requireAuth } from '~/server/utils/auth'
 import { query } from '~/server/database/db'
 import { uploadBufferToS3 } from '~/server/utils/storage'
@@ -15,6 +16,13 @@ const maxSizeBytes =
   1024 *
   1024
 const UPLOAD_LIMIT_PER_MINUTE = Number(process.env.UPLOAD_RATE_LIMIT_PER_MINUTE || '20')
+
+async function stripMetadata(buffer: Buffer) {
+  const animated = ((await sharp(buffer).metadata()).pages ?? 1) > 1
+  // Slightly damaged photos that browsers can show are still accepted
+  const image = sharp(buffer, { animated, failOn: 'none', limitInputPixels: 100_000_000 })
+  return (animated ? image : image.rotate()).toBuffer()
+}
 
 export default defineEventHandler(async (event) => {
   await requireAuth(event)
@@ -73,7 +81,11 @@ export default defineEventHandler(async (event) => {
 
   // The stored name keeps the original stem but gets the extension that matches the content
   const stem = filePart.filename.replace(/\.[^.]*$/, '').slice(0, 80)
-  const uploaded = await uploadBufferToS3(buffer, image.mime, `${stem}.${image.ext}`)
+  // Re-encoding applies the EXIF rotation and drops all metadata, including GPS
+  const clean = await stripMetadata(buffer).catch(() => {
+    throw createError({ statusCode: 400, message: 'Image is damaged or unreadable' })
+  })
+  const uploaded = await uploadBufferToS3(clean, image.mime, `${stem}.${image.ext}`)
 
   const result = await query<{ id: number }>(
     `

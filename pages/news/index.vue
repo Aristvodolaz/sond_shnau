@@ -60,17 +60,10 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import type { NewsItem } from '~/types'
 
-useHead({
-  title: 'Новости — Фонд помощи шнауцерам',
-  meta: [
-    {
-      name: 'description',
-      content: 'Актуальные новости фонда помощи шнауцерам. Истории спасения, объявления о пристройстве и важные события.'
-    }
-  ]
-})
+useSeo({ ...PAGE_META['/news'], pageType: 'CollectionPage' })
 
 // Fetch news from API
 const { data: newsItems, pending, error, refresh } = await useFetch<NewsItem[]>('/api/news')

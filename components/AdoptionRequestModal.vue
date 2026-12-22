@@ -30,6 +30,7 @@
 
 <script setup lang="ts">
 import type { AdoptionRequestBody } from '~/types'
+import { track } from '~/utils/analytics'
 
 interface Props {
   modelValue: boolean
@@ -58,6 +59,7 @@ const loading = ref(false)
 
 watch(open, (v) => {
   if (v) {
+    track('adoption_form_open')
     form.applicantName = ''
     form.phone = ''
     form.email = ''
@@ -84,6 +86,7 @@ const submit = async () => {
         preferredChannel: form.preferredChannel
       }
     })
+    track('adoption_form_submit')
     toast.success('Заявка отправлена. Куратор свяжется с вами.')
     emit('success')
     close()

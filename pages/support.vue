@@ -51,10 +51,8 @@
 </template>
 
 <script setup lang="ts">
-useHead({
-  title: 'Помочь фонду',
-  meta: [{ name: 'description', content: 'Как помочь фонду помощи шнауцерам: взять питомца, стать куратором, связаться.' }]
-})
+import { PAGE_META } from '~/utils/seo'
+useSeo({ ...PAGE_META['/support'] })
 
 const helpOptions = [
   {

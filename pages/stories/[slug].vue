@@ -98,6 +98,7 @@
 
 <script setup lang="ts">
 import type { Story } from '~/types'
+import { storyTitle } from '~/utils/seo'
 
 const { resolveMediaUrl } = useMediaUrl()
 
@@ -106,13 +107,18 @@ const slug = route.params.slug as string
 
 
 // Fetch story from API
-const { data: story } = await useFetch<Story>(`/api/stories/${slug}`)
+const { data: story, error } = await useFetch<Story>(`/api/stories/${slug}`)
 
 // SEO
-useHead({
-  title: story.value ? `История ${story.value.dogName}` : 'История не найдена',
-  meta: story.value ? [
-    { name: 'description', content: story.value.preview }
-  ] : []
-})
+if (!story.value) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, error.value?.statusCode || 404)
+}
+
+const s = story.value
+useSeo(
+  s
+    ? { title: storyTitle(s.dogName, s.part), description: s.preview, image: s.afterPhoto || s.photos?.[0], ogType: 'article' }
+    : { title: 'История не найдена', description: 'Такой истории нет.', noindex: true }
+)
 </script>

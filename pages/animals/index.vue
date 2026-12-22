@@ -6,6 +6,12 @@
       <div class="container-custom">
         <h1 class="font-display font-bold text-4xl text-warm-900 leading-tight">Найти шнауцера</h1>
         <p class="mt-2 text-sm md:text-base font-medium text-warm-500">Подари дом шнауцеру</p>
+        <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Породы">
+          <NuxtLink v-for="b in BREEDS" :key="b.slug" :to="`/breeds/${b.slug}`" class="px-3 py-1.5 bg-primary-50 text-primary-700 rounded-full font-semibold border border-primary-200 hover:bg-primary-100 transition-colors">{{ b.plural }}</NuxtLink>
+        </nav>
+        <nav v-if="cities?.length" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Города">
+          <NuxtLink v-for="c in cities" :key="c.slug" :to="`/cities/${c.slug}`" class="text-warm-500 hover:text-primary-600 transition-colors">{{ c.name }} ({{ c.count }})</NuxtLink>
+        </nav>
       </div>
     </section>
 
@@ -116,7 +122,7 @@
           </div>
 
           <div v-else-if="data && data.items.length > 0" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-            <DogCard v-for="dog in data.items" :key="dog.id" :dog="dog" />
+            <DogCard v-for="(dog, index) in data.items" :key="dog.id" :dog="dog" :eager="index === 0" />
           </div>
 
           <div v-else class="text-center py-20">
@@ -201,11 +207,8 @@
 <script setup lang="ts">
 import type { AnimalListResponse } from '~/types'
 import type { AnimalFiltersModel } from '~/components/AnimalFiltersPanel.vue'
-
-useHead({
-  title: 'Шнауцеры',
-  meta: [{ name: 'description', content: 'Поиск анкет шнауцеров: город, статус, порода, возраст. Пагинация.' }]
-})
+import { BREEDS, PAGE_META } from '~/utils/seo'
+import { track } from '~/utils/analytics'
 
 const route = useRoute()
 const router = useRouter()
@@ -277,10 +280,27 @@ const apiQuery = computed(() => {
 
 const { data, pending } = await useFetch<AnimalListResponse>('/api/animals', { query: apiQuery })
 
+
 const currentPage = computed(() => Number(route.query.page) || 1)
 const totalPages = computed(() => {
   if (!data.value) return 1
   return Math.max(1, Math.ceil(data.value.total / data.value.pageSize))
+})
+
+const { data: cities } = await useFetch('/api/cities')
+
+useSeo(() => {
+  const page = Number(route.query.page) || 1
+  const filtered = Object.keys(route.query).some((k) => ['q', 'city', 'species', 'type', 'status', 'age', 'sort'].includes(k))
+  // ?page=999 or ?page=1.5 show nothing of their own
+  const empty = route.query.page !== undefined && (!Number.isInteger(page) || page < 1 || page > totalPages.value)
+  return {
+    title: page > 1 ? `Шнауцеры ищут дом — страница ${page}` : PAGE_META['/animals'].title,
+    description: PAGE_META['/animals'].description,
+    path: page > 1 && !filtered ? `/animals?page=${page}` : '/animals',
+    noindex: filtered || empty,
+    pageType: 'CollectionPage'
+  }
 })
 
 const pageNumbers = computed(() => {
@@ -297,7 +317,12 @@ const pageNumbers = computed(() => {
 
 watch(totalPages, (max) => { if (currentPage.value > max) goPage(max) })
 
+let searchTimer: ReturnType<typeof setTimeout> | undefined
 function onFilterModel(next: AnimalFiltersModel) {
+  // Text fields emit on every keystroke; the typed text itself is never sent
+  const goal = next.q !== filterUi.value.q ? 'search_performed' : 'filter_apply'
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => track(goal), 1000)
   router.replace({ query: filtersToQuery(next, 1) })
 }
 function onFilterModelMobile(next: AnimalFiltersModel) { onFilterModel(next) }

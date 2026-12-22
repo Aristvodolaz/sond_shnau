@@ -79,15 +79,11 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import type { MemorialEntry } from '~/types'
 
 // SEO
-useHead({
-  title: 'В памяти',
-  meta: [
-    { name: 'description', content: 'Памяти наших четвероногих друзей, которые ушли, но навсегда остались в наших сердцах.' }
-  ]
-})
+useSeo({ ...PAGE_META['/results/memorial'] })
 
 // Fetch memorial entries from API
 const { data } = await useFetch<MemorialEntry[]>('/api/memorial')

@@ -190,12 +190,10 @@
 </template>
 
 <script setup lang="ts">
+import { PAGE_META } from '~/utils/seo'
 import type { AnimalListResponse, Dog, NewsItem } from '~/types'
 
-useHead({
-  title: 'Главная',
-  meta: [{ name: 'description', content: 'Фонд помощи шнауцерам. Пристройство собак в добрые руки, помощь потерявшимся, счастливые истории.' }]
-})
+useSeo({ ...PAGE_META['/'] })
 
 const { resolveMediaUrl } = useMediaUrl()
 
