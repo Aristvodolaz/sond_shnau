@@ -23,7 +23,6 @@ export default defineNuxtConfig({
   },
   
   modules: [
-    '@nuxtjs/tailwindcss',
     '@nuxt/image'
   ],
 
@@ -73,6 +72,15 @@ export default defineNuxtConfig({
   },
 
   css: ['~/assets/css/main.css'],
+
+  postcss: {
+    plugins: { tailwindcss: {} }
+  },
+
+  // Nuxt 4 would otherwise emit CSS that pre-2023 phones ignore, e.g. @media (width>=1024px)
+  vite: {
+    build: { cssTarget: ['chrome87', 'edge88', 'firefox78', 'safari14'] }
+  },
 
   image: {
     format: ['webp', 'jpg'],

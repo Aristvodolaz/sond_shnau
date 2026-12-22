@@ -34,4 +34,17 @@ const meta = '<meta content="&quot;><script>alert(1)</script>">'
 assert.equal(addScriptNonce(meta, 'n'), meta)
 assert.equal(addScriptNonce('<script src="/a.js"></script>', 'n'), '<script nonce="n" src="/a.js"></script>')
 
+// The browser plugin must add the CSRF token to our own requests only
+const sent: Request[] = []
+Object.assign(globalThis, {
+  defineNuxtPlugin: (setup: () => void) => setup,
+  location: { origin: 'http://site.test' },
+  document: { cookie: 'csrf_token=t0ken' },
+  window: { fetch: async (request: Request) => { sent.push(request) } }
+})
+;((await import('../plugins/csrf.client')).default as unknown as () => void)()
+await window.fetch('http://site.test/api/request', { method: 'POST' })
+await window.fetch('http://other.test/', { method: 'POST' })
+assert.deepEqual(sent.map((r) => r.headers.get('x-csrf-token')), ['t0ken', null])
+
 console.log('✅ security checks passed')

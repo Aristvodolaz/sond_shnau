@@ -6,6 +6,8 @@ export default {
     './layouts/**/*.vue',
     './pages/**/*.vue',
     './plugins/**/*.{js,ts}',
+    './composables/**/*.ts',
+    './utils/**/*.ts',
     './app.vue'
   ],
   theme: {

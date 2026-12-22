@@ -1,6 +1,6 @@
 # Деплой fond-schnauzers на сервер (PM2 + Nginx)
 
-Приложение: **Nuxt 3 SSR** | Порт Node: **8448** | PM2 cluster mode
+Приложение: **Nuxt 4 SSR** | Порт Node: **8448** | PM2 cluster mode
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Компонент | Версия |
 |-----------|--------|
-| Node.js   | ≥ 18.x |
+| Node.js   | ^22.22.3 или ^24.15.0 |
 | npm       | ≥ 9.x  |
 | PM2       | любая последняя |
 | Nginx     | ≥ 1.18 |
@@ -210,7 +210,7 @@ pm2 logs fond-schnauzers --lines 100
     ▼ localhost:8448
  PM2 Cluster (fond-schnauzers)
   ├── Worker 0  ─┐
-  ├── Worker 1   ├── Nuxt 3 SSR + Nitro API
+  ├── Worker 1   ├── Nuxt 4 SSR + Nitro API
   └── Worker N  ─┘
     │
     ├──▶ PostgreSQL :5432

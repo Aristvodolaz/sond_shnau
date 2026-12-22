@@ -8,7 +8,8 @@ export default defineEventHandler((event) => {
   const host = getHeader(event, 'host')
 
   // The reverse proxy redirects too; this covers a proxy set up without it
-  if (getHeader(event, 'x-forwarded-proto') === 'http') {
+  // Not in dev: Nuxt's dev proxy itself sends x-forwarded-proto: http
+  if (!import.meta.dev && getHeader(event, 'x-forwarded-proto') === 'http') {
     return sendRedirect(event, `https://${host}${event.path}`, 301)
   }
 
