@@ -124,4 +124,4 @@ npm run db:init
 After setting up the database:
 1. Restart your dev server: `npm run dev`
 2. The application will automatically create tables on first connection
-3. You can migrate data from JSON files if needed
+3. Add content in the admin panel (`db:init` creates tables only)

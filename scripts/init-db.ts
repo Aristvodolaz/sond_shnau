@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Database initialization script
- * Creates tables and optionally migrates data from JSON files
+ * Creates and updates tables. Never inserts content: it is safe to re-run on a live site
  */
 
-import { initDatabase, migrateFromJSON, checkConnection, pool } from '../server/database/db'
+import { initDatabase, checkConnection, pool } from '../server/database/db'
 
 async function main() {
   console.log('🔄 Starting database initialization...\n')
@@ -27,18 +27,6 @@ async function main() {
     console.log('📋 Creating database tables...')
     await initDatabase()
     console.log('✅ Tables created successfully\n')
-
-    // Ask if user wants to migrate data
-    console.log('📦 Checking for JSON data files to migrate...')
-    try {
-      await migrateFromJSON()
-    } catch (error: any) {
-      if (error.code === 'ENOENT') {
-        console.log('ℹ️  No JSON data files found to migrate (this is ok)\n')
-      } else {
-        throw error
-      }
-    }
 
     console.log('✅ Database initialization complete!\n')
     
