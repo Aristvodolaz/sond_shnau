@@ -1,6 +1,7 @@
 import type { H3Event } from 'h3'
 import { query } from '~/server/database/db'
 import { mapDogRow } from '~/server/utils/dogMapper'
+import { normalizeCity } from '~/utils/seo'
 import type { AnimalListResponse } from '~/types'
 
 export interface AnimalsQuery {
@@ -65,8 +66,13 @@ export async function fetchAnimalsList(opts: AnimalsQuery): Promise<AnimalListRe
   let i = 1
 
   if (opts.city) {
-    conditions.push(`city ILIKE $${i}`)
-    params.push(`%${opts.city.trim()}%`)
+    const city = opts.city.trim()
+    // A region from the city list covers every spelling in the dog forms: "Тульская обл.", "Мск"
+    const spellings = (await query<{ city: string }>('SELECT DISTINCT city FROM dogs')).rows
+      .map((r) => r.city)
+      .filter((c) => normalizeCity(c)?.name.toLowerCase() === city.toLowerCase())
+    conditions.push(spellings.length ? `city = ANY($${i})` : `city ILIKE $${i}`)
+    params.push(spellings.length ? spellings : `%${city}%`)
     i++
   }
 

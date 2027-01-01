@@ -15,5 +15,5 @@ const result = await query<{ id: number }>(
 )
 // A password change logs out existing sessions
 await query('DELETE FROM sessions WHERE user_id = $1', [result.rows[0].id])
-console.log(`✅ Saved "${username}". If 2FA is not set up yet: npm run admin:2fa -- ${username}`)
+console.log(`✅ Saved "${username}". To enable 2FA (optional): npm run admin:2fa -- ${username}`)
 await pool.end()

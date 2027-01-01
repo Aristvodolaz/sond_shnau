@@ -1,7 +1,6 @@
 # Search engines and user-initiated fetchers use this group.
 # Do not add named groups for allowed bots: they would drop these rules.
 User-agent: *
-Disallow: /admin
 Disallow: /api/
 Disallow: /favorites
 Allow: /api/media

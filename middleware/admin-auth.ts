@@ -7,7 +7,7 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
     
     if (!cookie.value) {
       // No token, redirect to login
-      return navigateTo('/admin/login')
+      return navigateTo('/fond-office/login')
     }
   }
   

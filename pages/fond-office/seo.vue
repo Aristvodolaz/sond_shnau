@@ -2,7 +2,7 @@
   <div class="container-custom py-8 space-y-6">
     <div class="flex items-center justify-between gap-4 flex-wrap">
       <h1 class="text-2xl font-display font-semibold text-warm-900">SEO страниц</h1>
-      <UiButton to="/admin" variant="outline" size="sm">Назад</UiButton>
+      <UiButton to="/fond-office" variant="outline" size="sm">Назад</UiButton>
     </div>
     <p class="text-sm text-warm-600">Пустое поле означает автоматическое значение из данных сайта. Изменения анкет ваши тексты не перезаписывают.</p>
 

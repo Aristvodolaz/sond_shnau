@@ -123,11 +123,15 @@
                 <p>Записи не найдены</p>
               </td>
             </tr>
-            <tr v-for="dog in filteredDogs" :key="dog.id" class="hover:bg-warm-50 transition-colors">
+            <tr v-for="dog in visibleDogs" :key="dog.id" class="hover:bg-warm-50 transition-colors">
               <td class="px-6 py-4">
                 <img 
                   :src="dog.photo" 
                   :alt="dog.name"
+                  width="48"
+                  height="48"
+                  loading="lazy"
+                  decoding="async"
                   class="w-12 h-12 rounded-full object-cover"
                 />
               </td>
@@ -176,6 +180,11 @@
         </table>
       </div>
     </UiCard>
+
+    <div v-if="visibleDogs.length < filteredDogs.length" class="mt-6 text-center">
+      <p class="mb-3 text-sm text-warm-600">Показано {{ visibleDogs.length }} из {{ filteredDogs.length }}</p>
+      <UiButton variant="outline" @click="limit += PAGE">Показать ещё</UiButton>
+    </div>
 
     <!-- Add/Edit Modal -->
     <UiModal
@@ -563,6 +572,12 @@ const filteredDogs = computed(() => {
 
   return result
 })
+
+// Over a thousand rows with forum photos at once freeze the browser
+const PAGE = 50
+const limit = ref(PAGE)
+const visibleDogs = computed(() => filteredDogs.value.slice(0, limit.value))
+watch([searchQuery, filterType, filterYear, filterForumLink], () => { limit.value = PAGE })
 
 // Check if any filters are active
 const hasActiveFilters = computed(() => {

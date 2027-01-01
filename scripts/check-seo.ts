@@ -1,6 +1,17 @@
 /** Self-check of SEO text helpers. Usage: npm test */
 import assert from 'node:assert/strict'
 import { ageText, dogMeta, jsonLd, normalizeCity } from '../utils/seo'
+import { intlDigits, phoneMatches, telUrl } from '../utils/phone'
+
+assert.equal(telUrl('+7 911 941 2205 (с 11 до 21 мск)'), 'tel:+79119412205')
+assert.equal(telUrl('+7 911 941-22-05 11-21'), 'tel:+79119412205')
+assert.equal(telUrl('8 (903) 739-50-49'), 'tel:89037395049')
+assert.equal(telUrl('тема на форуме'), null)
+assert.equal(intlDigits('8 (903) 739-50-49'), '79037395049')
+assert(phoneMatches('+7 903 739-50-49', '8903'))
+assert(phoneMatches('8 903 739 50 49', '+7 (903)'))
+assert(phoneMatches('+7 903 739-50-49', '5049'))
+assert(!phoneMatches('+7 903 739-50-49', 'Анна 9'))
 
 assert.equal(ageText('4,5'), '4,5 года')
 assert.equal(ageText('12'), '12 лет')

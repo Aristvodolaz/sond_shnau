@@ -183,7 +183,7 @@
                 <p class="text-[10px] font-bold text-primary-600 uppercase tracking-wider mb-0.5 opacity-70">Куратор</p>
                 <div class="flex items-center justify-between">
                   <p class="text-base md:text-lg font-display font-bold text-warm-900 leading-tight">{{ dog.curator.name }}</p>
-                  <a :href="`tel:${dog.curator.phone.replace(/\s/g, '')}`" class="text-xs md:text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors">
+                  <a :href="telHref" class="text-xs md:text-sm font-semibold text-primary-600 hover:text-primary-700 transition-colors">
                     {{ dog.curator.phone }}
                   </a>
                 </div>
@@ -242,7 +242,8 @@
               <p class="text-xs font-semibold text-warm-400 uppercase tracking-wider mb-4">Связаться с куратором</p>
               <div class="grid grid-cols-2 gap-2.5">
                 <a
-                  :href="telHref()"
+                  v-if="telHref"
+                  :href="telHref"
                   class="flex items-center justify-center gap-2 py-3 px-4 bg-warm-50 border border-warm-200 rounded-xl text-sm font-semibold text-warm-800 hover:bg-warm-100 hover:border-warm-300 transition-colors"
                 >
                   <svg class="w-4 h-4 text-primary-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,7 +319,7 @@
           <button class="btn-primary flex-1 py-3 text-sm" @click="requestOpen = true">
             Хочу забрать
           </button>
-          <a aria-label="Позвонить куратору" :href="telHref()" class="w-12 h-12 flex items-center justify-center rounded-xl bg-warm-50 border border-warm-200 text-warm-700 hover:bg-warm-100 transition-colors shrink-0">
+          <a v-if="telHref" aria-label="Позвонить куратору" :href="telHref" class="w-12 h-12 flex items-center justify-center rounded-xl bg-warm-50 border border-warm-200 text-warm-700 hover:bg-warm-100 transition-colors shrink-0">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
             </svg>
@@ -352,54 +353,58 @@
         leave-active-class="transition duration-200 ease-in"
         leave-from-class="opacity-100"
         leave-to-class="opacity-0"
+        @enter="(el) => (el as HTMLElement).focus()"
       >
-        <div 
-          v-if="lightboxOpen" 
-          class="fixed inset-0 z-[100] bg-warm-900/80 backdrop-blur-md flex flex-col items-center justify-center p-4 md:p-8"
+        <div
+          v-if="lightboxOpen"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Просмотр фото"
+          tabindex="-1"
+          class="fixed inset-0 z-[100] bg-black/95 outline-none cursor-zoom-out"
           @click="lightboxOpen = false"
+          @keydown.esc="lightboxOpen = false"
+          @keydown.left="prevPhoto"
+          @keydown.right="nextPhoto"
         >
-          <div class="relative max-w-5xl w-full h-full flex flex-col items-center justify-center" @click.stop>
-            <!-- Close button moved closer to photo -->
-            <button 
-              class="absolute -top-4 -right-4 md:-top-10 md:-right-10 w-12 h-12 bg-white text-warm-900 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-110 active:scale-95 z-[110]"
-              @click="lightboxOpen = false"
+          <img :src="resolveMediaUrl(currentPhoto)" :alt="photoAlt" class="w-full h-full object-contain" />
+
+          <button
+            type="button"
+            aria-label="Закрыть"
+            class="absolute top-3 right-3 md:top-6 md:right-6 w-12 h-12 bg-white text-warm-900 rounded-full flex items-center justify-center shadow-2xl transition-all hover:scale-110 active:scale-95"
+            @click.stop="lightboxOpen = false"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <template v-if="dog.photos.length > 1">
+            <button
+              type="button"
+              aria-label="Предыдущее фото"
+              class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 w-12 h-12 md:w-14 md:h-14 bg-black/50 hover:bg-black/70 text-white rounded-2xl flex items-center justify-center transition-all active:scale-90"
+              @click.stop="prevPhoto"
             >
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-
-            <div class="relative w-full h-full flex items-center justify-center">
-              <img 
-                :src="resolveMediaUrl(currentPhoto)" 
-                class="max-w-full max-h-[85vh] object-contain rounded-3xl shadow-2xl border-4 border-white/10" 
-                alt="" 
-              />
-
-              <template v-if="dog.photos.length > 1">
-                <button
-                  class="absolute left-2 md:-left-20 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/20 hover:bg-white/40 text-white rounded-2xl flex items-center justify-center transition-all active:scale-90"
-                  @click="prevPhoto"
-                >
-                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
-                  </svg>
-                </button>
-                <button
-                  class="absolute right-2 md:-right-20 top-1/2 -translate-y-1/2 w-14 h-14 bg-white/20 hover:bg-white/40 text-white rounded-2xl flex items-center justify-center transition-all active:scale-90"
-                  @click="nextPhoto"
-                >
-                  <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
-                  </svg>
-                </button>
-              </template>
-            </div>
-            
-            <div v-if="dog.photos.length > 1" class="mt-8 bg-black/40 px-4 py-2 rounded-full text-white font-bold tracking-widest text-sm backdrop-blur-md">
+            <button
+              type="button"
+              aria-label="Следующее фото"
+              class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 w-12 h-12 md:w-14 md:h-14 bg-black/50 hover:bg-black/70 text-white rounded-2xl flex items-center justify-center transition-all active:scale-90"
+              @click.stop="nextPhoto"
+            >
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+            <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/60 px-4 py-2 rounded-full text-white font-bold tracking-widest text-sm">
               {{ currentPhotoIndex + 1 }} / {{ dog.photos.length }}
             </div>
-          </div>
+          </template>
         </div>
       </Transition>
     </template>
@@ -409,6 +414,7 @@
 <script setup lang="ts">
 import { absoluteUrl, dogMeta } from '~/utils/seo'
 import { track } from '~/utils/analytics'
+import { telUrl } from '~/utils/phone'
 import type { AnimalListResponse, Dog } from '~/types'
 
 const route = useRoute()
@@ -473,7 +479,8 @@ const displayFeatures = computed(() =>
   (dog.value?.features ?? []).map(f => featureLabels[f.toLowerCase()] || f).filter(Boolean)
 )
 
-const telHref = () => dog.value ? `tel:${dog.value.curator.phone.replace(/\s/g, '')}` : '#'
+// Some forms say "тема на форуме" instead of a number: then there is nothing to call
+const telHref = computed(() => telUrl(dog.value?.curator.phone || '') ?? undefined)
 
 const tgHref = computed(() => dog.value?.curator.telegram ? tgUrl(dog.value.curator.telegram) : '#')
 

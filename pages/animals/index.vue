@@ -6,12 +6,6 @@
       <div class="container-custom">
         <h1 class="font-display font-bold text-4xl text-warm-900 leading-tight">Найти шнауцера</h1>
         <p class="mt-2 text-sm md:text-base font-medium text-warm-500">Подари дом шнауцеру</p>
-        <nav class="mt-4 flex flex-wrap gap-2 text-sm" aria-label="Породы">
-          <NuxtLink v-for="b in BREEDS" :key="b.slug" :to="`/breeds/${b.slug}`" class="px-3 py-1.5 bg-primary-50 text-primary-700 rounded-full font-semibold border border-primary-200 hover:bg-primary-100 transition-colors">{{ b.plural }}</NuxtLink>
-        </nav>
-        <nav v-if="cities?.length" class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm" aria-label="Города">
-          <NuxtLink v-for="c in cities" :key="c.slug" :to="`/cities/${c.slug}`" class="text-warm-500 hover:text-primary-600 transition-colors">{{ c.name }} ({{ c.count }})</NuxtLink>
-        </nav>
       </div>
     </section>
 
@@ -57,6 +51,8 @@
             <AnimalFiltersPanel
               variant="sidebar"
               :model="filterUi"
+              :cities="cities ?? []"
+              :breeds="breeds ?? []"
               @update:model="onFilterModel"
               @reset="resetFilters"
             />
@@ -191,6 +187,8 @@
       <AnimalFiltersPanel
         variant="modal"
         :model="filterUi"
+        :cities="cities ?? []"
+        :breeds="breeds ?? []"
         @update:model="onFilterModelMobile"
         @reset="resetFiltersMobile"
       />
@@ -207,7 +205,7 @@
 <script setup lang="ts">
 import type { AnimalListResponse } from '~/types'
 import type { AnimalFiltersModel } from '~/components/AnimalFiltersPanel.vue'
-import { BREEDS, PAGE_META } from '~/utils/seo'
+import { PAGE_META } from '~/utils/seo'
 import { track } from '~/utils/analytics'
 
 const route = useRoute()
@@ -287,7 +285,7 @@ const totalPages = computed(() => {
   return Math.max(1, Math.ceil(data.value.total / data.value.pageSize))
 })
 
-const { data: cities } = await useFetch('/api/cities')
+const [{ data: cities }, { data: breeds }] = await Promise.all([useFetch('/api/cities'), useFetch('/api/breeds')])
 
 useSeo(() => {
   const page = Number(route.query.page) || 1

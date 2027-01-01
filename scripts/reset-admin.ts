@@ -13,5 +13,5 @@ if (!username || !password) {
 const hash = hashPassword(password)
 await query('DELETE FROM users')
 await query('INSERT INTO users (username, password) VALUES ($1, $2)', [username, hash])
-console.log(`✅ Admin "${username}" created. Now enable 2FA: npm run admin:2fa -- ${username}`)
+console.log(`✅ Admin "${username}" created. To enable 2FA (optional): npm run admin:2fa -- ${username}`)
 await pool.end()

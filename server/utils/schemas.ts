@@ -79,7 +79,8 @@ export const contactsSchema = z.object({
 export const loginSchema = z.object({
   username: text(),
   password: z.string().min(1).max(200),
-  code: z.string().regex(/^\d{6}$/, 'Код из 6 цифр')
+  // Empty for accounts without 2FA
+  code: z.string().regex(/^(\d{6})?$/, 'Код из 6 цифр').default('')
 })
 
 export const requestSchema = z.object({
@@ -90,6 +91,8 @@ export const requestSchema = z.object({
   message: z.string().trim().max(5000).optional(),
   preferredChannel: z.enum(['phone', 'whatsapp', 'telegram', 'email']).default('phone')
 })
+
+export const requestStatusSchema = z.object({ status: z.enum(['new', 'in_progress', 'done']) })
 
 export const seoSchema = z.object({
   path: z.string().max(500).regex(/^\/[^?#\s]*$/),

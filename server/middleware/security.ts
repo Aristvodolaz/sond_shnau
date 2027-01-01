@@ -13,7 +13,7 @@ export default defineEventHandler((event) => {
     return sendRedirect(event, `https://${host}${event.path}`, 301)
   }
 
-  if (/^\/(api\/)?admin(\/|$|\?)/i.test(event.path)) {
+  if (/^\/(api\/admin|fond-office)(\/|$|\?)/i.test(event.path)) {
     setHeader(event, 'Cache-Control', 'no-store')
     setHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
   }

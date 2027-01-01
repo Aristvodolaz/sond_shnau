@@ -13,7 +13,7 @@ export const useAdminAuth = () => {
         toast.error('Сессия истекла. Пожалуйста, войдите снова.')
         
         // Redirect to login page
-        await router.push('/admin/login')
+        await router.push('/fond-office/login')
         
         throw new Error('Session expired')
       }

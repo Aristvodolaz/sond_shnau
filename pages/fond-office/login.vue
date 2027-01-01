@@ -46,7 +46,7 @@
 
         <div>
           <label for="code" class="block text-sm font-medium text-warm-700 mb-2">
-            Код из приложения-аутентификатора
+            Код из приложения (если у вас включена 2FA)
           </label>
           <input
             id="code"
@@ -56,7 +56,6 @@
             autocomplete="one-time-code"
             pattern="[0-9]{6}"
             maxlength="6"
-            required
             class="w-full px-4 py-3 border border-warm-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
             placeholder="123456"
           />
@@ -114,7 +113,7 @@ const handleLogin = async () => {
 
     // Use navigateTo with external redirect to ensure cookie is properly set
     // This will cause a full page reload
-    await navigateTo('/admin', { external: true })
+    await navigateTo('/fond-office', { external: true })
   } catch (e: any) {
     error.value = e.data?.message || 'Ошибка входа. Проверьте логин и пароль.'
     loading.value = false

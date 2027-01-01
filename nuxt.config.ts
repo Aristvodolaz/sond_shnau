@@ -8,7 +8,7 @@ export default defineNuxtConfig({
     // Old catalog addresses
     '/dogs': { redirect: { to: '/animals', statusCode: 301 } },
     '/dogs/**': { redirect: { to: '/animals/**', statusCode: 301 } },
-    '/admin/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    '/fond-office/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
     '/**': {
       headers: {
         'Strict-Transport-Security': 'max-age=31536000',

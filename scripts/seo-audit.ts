@@ -42,7 +42,7 @@ while (queue.length && seen.size < 2000) {
 
   for (const m of html.matchAll(/<a\b[^>]*?\shref="(\/[^"#]*)"/g)) {
     const link = m[1].replace(/&amp;/g, '&')
-    if (link.startsWith('//') || /^\/(api|admin|forum|_nuxt|_ipx)(\/|$)/.test(link) || /\.\w{2,4}$/.test(link)) continue
+    if (link.startsWith('//') || /^\/(api|fond-office|forum|_nuxt|_ipx)(\/|$)/.test(link) || /\.\w{2,4}$/.test(link)) continue
     const target = link.split('?')[0] || '/'
     linked.add(target)
     if (!seen.has(target)) { seen.add(target); queue.push(target) }

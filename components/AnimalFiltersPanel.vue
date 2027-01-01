@@ -39,6 +39,36 @@
           @input="emitPatch({ city: ($event.target as HTMLInputElement).value })"
         />
       </div>
+      <div v-if="cities.length" class="mt-3 flex flex-wrap gap-2">
+        <!-- Real links keep the city pages reachable for search engines; a plain click only filters -->
+        <a
+          v-for="c in cities"
+          :key="c.slug"
+          :href="`/cities/${c.slug}`"
+          :aria-current="model.city === c.name ? 'true' : undefined"
+          :class="['pill-filter', model.city === c.name ? 'pill-filter-active' : 'pill-filter-inactive']"
+          @click.exact.prevent="emitPatch({ city: model.city === c.name ? '' : c.name })"
+        >
+          {{ c.name }} ({{ c.count }})
+        </a>
+      </div>
+    </div>
+
+    <!-- Breed: links for the same reason as the cities -->
+    <div v-if="breeds.length">
+      <p class="block text-xs font-semibold text-warm-600 uppercase tracking-wide mb-2">Порода</p>
+      <div class="flex flex-wrap gap-2">
+        <a
+          v-for="b in breeds"
+          :key="b.slug"
+          :href="`/breeds/${b.slug}`"
+          :aria-current="model.type === b.type ? 'true' : undefined"
+          :class="['pill-filter', model.type === b.type ? 'pill-filter-active' : 'pill-filter-inactive']"
+          @click.exact.prevent="emitPatch({ type: model.type === b.type ? 'all' : b.type })"
+        >
+          {{ b.name }} ({{ b.count }})
+        </a>
+      </div>
     </div>
 
     <!-- Status pills -->
@@ -71,22 +101,6 @@
           {{ opt.label }}
         </button>
       </div>
-    </div>
-
-    <!-- Breed select -->
-    <div>
-      <label class="block text-xs font-semibold text-warm-600 uppercase tracking-wide mb-2">Порода</label>
-      <select
-        :value="model.type"
-        :class="selectClass"
-        @change="emitPatch({ type: ($event.target as HTMLSelectElement).value })"
-      >
-        <option value="all">Любая порода</option>
-        <option value="riesenschnauzer">Ризеншнауцер</option>
-        <option value="mittelschnauzer">Миттельшнауцер</option>
-        <option value="zwergschnauzer">Цвергшнауцер</option>
-        <option value="metis">Метис</option>
-      </select>
     </div>
 
     <!-- Sort -->
@@ -125,6 +139,8 @@ export interface AnimalFiltersModel {
 
 interface Props {
   model: AnimalFiltersModel
+  cities: { slug: string; name: string; count: number }[]
+  breeds: { slug: string; type: string; name: string; count: number }[]
   variant?: 'sidebar' | 'modal'
 }
 
